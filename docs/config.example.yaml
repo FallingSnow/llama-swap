@@ -718,6 +718,14 @@ models:
       tlsHandshake: 10
       idleConn: 90
 
+    # streamBufferMs: buffer upstream SSE response writes before sending them
+    # - optional, default: 0 (disabled; immediate delivery)
+    # - positive values coalesce writes for up to this many milliseconds
+    # - compatible reasoning_content deltas are merged within each batch
+    # - applies only to local model upstream SSE responses
+    # - example: 250
+    streamBufferMs: 0
+
     # disableKeepAlives: open a new upstream connection for every request
     # - optional, default: false
     # - works around upstreams that advertise keep-alive and then close the

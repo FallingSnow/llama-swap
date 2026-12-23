@@ -151,6 +151,9 @@ func LoadConfigFromReader(r io.Reader) (Config, error) {
 	for _, modelId := range modelIds {
 		modelConfig := config.Models[modelId]
 		modelConfig.HealthCheckTimeout = config.HealthCheckTimeout
+		if modelConfig.StreamBufferMs < 0 {
+			return Config{}, fmt.Errorf("model %s: streamBufferMs must be >= 0", modelId)
+		}
 		if modelId == ComfyUIModelID {
 			if modelConfig.ConcurrencyLimit < comfyUIConcurrencyLimit {
 				modelConfig.ConcurrencyLimit = comfyUIConcurrencyLimit

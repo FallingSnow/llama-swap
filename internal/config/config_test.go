@@ -1916,6 +1916,36 @@ models:
 	assert.Equal(t, 90, modelConfig.Timeouts.IdleConn)
 }
 
+func TestConfig_StreamBufferMs(t *testing.T) {
+	tests := []struct {
+		name  string
+		value string
+		want  int
+	}{
+		{name: "disabled by default", want: 0},
+		{name: "positive value", value: "    streamBufferMs: 125\n", want: 125},
+		{name: "explicit zero", value: "    streamBufferMs: 0\n", want: 0},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			content := "models:\n  model1:\n    cmd: test-server --port ${PORT}\n" + tt.value
+			cfg, err := LoadConfigFromReader(strings.NewReader(content))
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, cfg.Models["model1"].StreamBufferMs)
+		})
+	}
+
+	t.Run("negative value", func(t *testing.T) {
+		_, err := LoadConfigFromReader(strings.NewReader(`models:
+  model1:
+    cmd: test-server --port ${PORT}
+    streamBufferMs: -1
+`))
+		require.ErrorContains(t, err, "model model1: streamBufferMs must be >= 0")
+	})
+}
+
 func TestConfig_DisableKeepAlives(t *testing.T) {
 	configYaml := `
 models:

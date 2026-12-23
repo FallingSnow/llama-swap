@@ -307,6 +307,10 @@ type ModelConfig struct {
 	// Timeout settings for proxy connections
 	Timeouts TimeoutsConfig `yaml:"timeouts"`
 
+	// StreamBufferMs coalesces upstream SSE response writes for this many
+	// milliseconds before flushing to the client. Zero preserves immediate delivery.
+	StreamBufferMs int `yaml:"streamBufferMs"`
+
 	// DisableKeepAlives opens a new upstream connection for every request
 	// instead of reusing pooled ones. Works around upstreams that advertise
 	// keep-alive and then close the connection (#1205).

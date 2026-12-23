@@ -513,6 +513,11 @@ func (p *ProcessCommand) doStart(startCtx context.Context, healthCheckTimeout ti
 
 		if strings.Contains(strings.ToLower(resp.Header.Get("Content-Type")), "text/event-stream") {
 			resp.Header.Set("X-Accel-Buffering", "no")
+			if p.config.StreamBufferMs > 0 {
+				// Merging reasoning events can change the response body length.
+				resp.Header.Del("Content-Length")
+				resp.ContentLength = -1
+			}
 		}
 		return nil
 	}
@@ -521,8 +526,21 @@ func (p *ProcessCommand) doStart(startCtx context.Context, healthCheckTimeout ti
 	// streaming termination is treated as a normal client/upstream disconnect.
 	// see: https://github.com/golang/go/issues/23643
 	handlerFn := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var buffered *streamBufferWriter
+		if p.config.StreamBufferMs > 0 {
+			buffered = newStreamBufferWriter(w, time.Duration(p.config.StreamBufferMs)*time.Millisecond)
+			w = buffered
+		}
 		defer func() {
-			if rec := recover(); rec != nil {
+			rec := recover()
+			if buffered != nil {
+				if rec != nil || swaputil.ClientContext(r.Context()).Err() != nil {
+					buffered.Abort()
+				} else {
+					buffered.Finish()
+				}
+			}
+			if rec != nil {
 				if rec == http.ErrAbortHandler {
 					p.proxyLogger.Infof("<%s> recovered from upstream disconnection during streaming", p.id)
 				} else {

@@ -1077,6 +1077,12 @@
                     "timeouts": {
                         "$ref": "#/definitions/timeouts"
                     },
+                    "streamBufferMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "default": 0,
+                        "description": "Time in milliseconds to buffer upstream Server-Sent Events (SSE) response writes before flushing them to the client. 0 disables buffering and preserves immediate delivery. Applies only to local model upstream responses. Compatible choices[].delta.reasoning_content events are merged within each batch."
+                    },
                     "disableKeepAlives": {
                         "type": "boolean",
                         "default": false,
